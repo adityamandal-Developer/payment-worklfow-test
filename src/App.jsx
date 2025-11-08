@@ -34,7 +34,7 @@ const App = () => {
   const steps = [
     'Create Order',
     'Complete Payment',
-    'Verify Payment', 
+    'Verify Payment',
     'Get Order Details'
   ];
 
@@ -51,7 +51,7 @@ const App = () => {
 
     setLoading(true);
     const txnId = transactionId || generateTransactionId();
-    
+
     try {
       const response = await axios.post(`${backend_Url}/payments/create`, {
         transaction_id: txnId,
@@ -65,13 +65,13 @@ const App = () => {
       }));
       setCurrentStep(1);
       return response.data;
-      
+
     } catch (error) {
       setResults(prev => ({
         ...prev,
-        createPayment: { 
-          success: false, 
-          error: error.response?.data?.message || error.message 
+        createPayment: {
+          success: false,
+          error: error.response?.data?.message || error.message
         }
       }));
       return null;
@@ -87,8 +87,8 @@ const App = () => {
       return;
     }
 
-    console.log("razorpay_key",razorpay_key)
-    if(!razorpay_key){
+    console.log("razorpay_key", razorpay_key)
+    if (!razorpay_key) {
       alert("Please put valid razorpay key id")
     }
     const options = {
@@ -101,9 +101,9 @@ const App = () => {
       handler: async function (response) {
         setResults(prev => ({
           ...prev,
-          razorpayPayment: { 
-            success: true, 
-            data: response 
+          razorpayPayment: {
+            success: true,
+            data: response
           }
         }));
         setCurrentStep(2);
@@ -124,13 +124,13 @@ const App = () => {
 
     const razorpay = new window.Razorpay(options);
     razorpay.open();
-    
+
     razorpay.on('payment.failed', function (response) {
       setResults(prev => ({
         ...prev,
-        razorpayPayment: { 
-          success: false, 
-          error: response.error 
+        razorpayPayment: {
+          success: false,
+          error: response.error
         }
       }));
       alert(`Payment Failed: ${response.error.description}`);
@@ -157,13 +157,13 @@ const App = () => {
         verifyPayment: { success: true, data: response.data }
       }));
       setCurrentStep(3);
-      
+
     } catch (error) {
       setResults(prev => ({
         ...prev,
-        verifyPayment: { 
-          success: false, 
-          error: error.response?.data?.message || error.message 
+        verifyPayment: {
+          success: false,
+          error: error.response?.data?.message || error.message
         }
       }));
     } finally {
@@ -180,18 +180,18 @@ const App = () => {
     setLoading(true);
     try {
       const response = await axios.get(`${backend_Url}/entryPass/getOrderDetails/${transactionId}`);
-      
+
       setResults(prev => ({
         ...prev,
         orderDetails: { success: true, data: response.data }
       }));
-      
+
     } catch (error) {
       setResults(prev => ({
         ...prev,
-        orderDetails: { 
-          success: false, 
-          error: error.response?.data?.message || error.message 
+        orderDetails: {
+          success: false,
+          error: error.response?.data?.message || error.message
         }
       }));
     } finally {
@@ -200,10 +200,10 @@ const App = () => {
   };
 
   const startPaymentFlow = async () => {
-    if(!backend_Url){
+    if (!backend_Url) {
       alert("Need backend url")
     }
-    if(!razorpay_key){
+    if (!razorpay_key) {
       alert("Need razorpay key")
     }
     const orderData = await createPaymentOrder();
@@ -234,6 +234,30 @@ const App = () => {
   return (
     <div className="app">
       <div className="container">
+        <div className="source-card">
+          <div className="source-card-header">
+            <h2>Source Code</h2>
+          </div>
+
+          <button
+            className="source-btn-light"
+            onClick={() =>
+              window.open('https://github.com/adityamandal-Developer/payment-worklfow-test', '_blank')
+            }
+          >
+            <svg
+              className="github-mark"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M12 0.297C5.37 0.297 0 5.667 0 12.297c0 5.292 3.438 9.785 8.205 11.366.6.111.82-.261.82-.58 0-.287-.011-1.244-.017-2.25-3.338.726-4.042-1.61-4.042-1.61-.546-1.389-1.333-1.76-1.333-1.76-1.089-.745.083-.73.083-.73 1.205.085 1.84 1.238 1.84 1.238 1.07 1.835 2.809 1.305 3.495.998.108-.775.418-1.305.76-1.605-2.665-.305-5.466-1.333-5.466-5.931 0-1.309.468-2.381 1.235-3.221-.123-.304-.536-1.53.118-3.184 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.656 1.654.243 2.88.12 3.184.77.84 1.233 1.912 1.233 3.221 0 4.61-2.807 5.624-5.48 5.92.43.371.814 1.102.814 2.222 0 1.604-.015 2.896-.015 3.292 0 .322.216.697.825.579C20.565 22.078 24 17.588 24 12.297 24 5.667 18.63.297 12 .297z" />
+            </svg>
+            View Source on GitHub
+          </button>
+        </div>
+
         <h1>Razorpay Payment Flow Tester</h1>
         <p>Complete actual payments to test webhook integration</p>
 
@@ -256,7 +280,7 @@ const App = () => {
               onChange={(e) => setTransactionId(e.target.value)}
               placeholder="Click generate or leave empty for auto-generation"
             />
-            <button 
+            <button
               onClick={() => generateTransactionId()}
               className="secondary"
             >
@@ -299,15 +323,15 @@ const App = () => {
             <input
               type="text"
               value={backend_Url}
-              onChange={(e) =>setBackend_Url(e.target.value)}
+              onChange={(e) => setBackend_Url(e.target.value)}
               placeholder="http://localhost:3001"
             />
           </div>
         </div>
 
         <div className="button-group">
-          <button 
-            onClick={startPaymentFlow} 
+          <button
+            onClick={startPaymentFlow}
             disabled={loading}
             className="primary full-width"
           >
@@ -315,24 +339,24 @@ const App = () => {
           </button>
 
           <div className="step-buttons">
-            <button 
-              onClick={createPaymentOrder} 
+            <button
+              onClick={createPaymentOrder}
               disabled={loading || results.createPayment?.success}
               className="secondary"
             >
               Step 1: Create Order Only
             </button>
-            
-            <button 
-              onClick={openCheckoutWithExistingOrder} 
+
+            <button
+              onClick={openCheckoutWithExistingOrder}
               disabled={loading || !results.createPayment?.success}
               className="secondary"
             >
               Step 2: Open Checkout
             </button>
-            
-            <button 
-              onClick={getOrderDetails} 
+
+            <button
+              onClick={getOrderDetails}
               disabled={loading || !transactionId}
               className="secondary"
             >
@@ -380,8 +404,8 @@ const App = () => {
               )
             ) : (
               <div className="pending">
-                {results.createPayment?.success 
-                  ? "Ready - Click 'Open Checkout' to start payment" 
+                {results.createPayment?.success
+                  ? "Ready - Click 'Open Checkout' to start payment"
                   : "Waiting for order creation"}
               </div>
             )}
@@ -401,8 +425,8 @@ const App = () => {
               )
             ) : (
               <div className="pending">
-                {results.razorpayPayment?.success 
-                  ? "Verification in progress..." 
+                {results.razorpayPayment?.success
+                  ? "Verification in progress..."
                   : "Waiting for payment completion"}
               </div>
             )}
@@ -422,8 +446,8 @@ const App = () => {
               )
             ) : (
               <div className="pending">
-                {results.verifyPayment?.success 
-                  ? "Ready - Click 'Get Details' to fetch order information" 
+                {results.verifyPayment?.success
+                  ? "Ready - Click 'Get Details' to fetch order information"
                   : "Waiting for payment verification"}
               </div>
             )}
@@ -432,11 +456,11 @@ const App = () => {
         <div className="webhook-info">
           <h3>🔔 Webhook Testing</h3>
           <p>
-            After completing a successful payment through Razorpay, your backend should receive 
+            After completing a successful payment through Razorpay, your backend should receive
             a webhook callback. Check your backend logs for webhook activity.
           </p>
           <p>
-            <strong>Expected flow:</strong><br/>
+            <strong>Expected flow:</strong><br />
             Frontend Payment → Razorpay → Webhook to Backend → Backend processes payment
           </p>
         </div>
